@@ -1,0 +1,79 @@
+# 🎯 Job Application Tracker
+
+> Stop losing track of your job hunt in a messy spreadsheet.
+> One clean dashboard for every application, interview, and offer.
+
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Status](https://img.shields.io/badge/status-actively%20building-brightgreen)
+
+**Job Application Tracker** is a lightweight web app that helps job
+seekers organize their entire search: which companies you've applied to,
+where each application stands, and what needs a follow-up — all in one
+place.
+
+This project is being built **in public, one piece at a time** — a new
+feature lands every day. Watch it grow. 🌱
+
+---
+
+## ✨ What it does
+
+| Feature | Status |
+| --- | --- |
+| Add an application (company, role, status, job URL, notes) | ✅ Done |
+| List applications, most recent first | ✅ Done |
+| Status pipeline: Applied → Screening → Interview → Offer | ✅ Done |
+| Edit / delete an application | 🔜 Coming |
+| Filter by status, search by company | 🔜 Coming |
+| Stats dashboard (applications per status, per week) | 🔜 Coming |
+| Follow-up reminders for stale applications | 🔜 Coming |
+| CSV export | 🔜 Coming |
+| Automated tests | 🔜 Coming |
+
+## 🚀 Run it locally
+
+```bash
+git clone https://github.com/RAJASREE-GORREPATI/job-application-tracker.git
+cd job-application-tracker
+pip install -r requirements.txt
+python app.py
+```
+
+Then open **http://127.0.0.1:5000** in your browser.
+
+## 🛠️ Tech stack
+
+- **Backend:** Python + Flask
+- **Database:** SQLite via Flask-SQLAlchemy
+- **Frontend:** Jinja2 templates, hand-written CSS (no framework bloat)
+
+## 📁 Project structure
+
+```
+job-application-tracker/
+├── app.py              # Flask app, database model, routes
+├── requirements.txt    # Python dependencies
+└── templates/
+    ├── base.html       # Shared layout
+    ├── index.html      # Application list
+    └── add.html        # Add-application form
+```
+
+## 📅 Build log
+
+- **Day 1** — Project skeleton: Flask app, SQLite database with an
+  `Application` model, list page, and add-application form.
+
+## 💡 Why I built this
+
+Job hunting generates chaos: dozens of applications across LinkedIn,
+company portals, and referrals, each at a different stage. This tracker
+keeps the whole pipeline visible so nothing slips through the cracks —
+and building it daily keeps my Python/Flask skills sharp.
+
+---
+
+⭐ If you find this useful, a star means a lot. Suggestions and issues
+are welcome!

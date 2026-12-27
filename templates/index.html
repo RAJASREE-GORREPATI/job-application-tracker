@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+{% if applications %}
+<table>
+  <thead>
+    <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th></tr>
+  </thead>
+  <tbody>
+    {% for app in applications %}
+    <tr>
+      <td>{{ app.company }}</td>
+      <td>{{ app.role }}</td>
+      <td><span class="status">{{ app.status }}</span></td>
+      <td>{{ app.date_applied.strftime('%Y-%m-%d') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No applications yet. <a href="{{ url_for('add_application') }}">Add your first one</a>.</p>
+{% endif %}
+{% endblock %}
