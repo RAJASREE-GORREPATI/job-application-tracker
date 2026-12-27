@@ -3,7 +3,7 @@
 {% if applications %}
 <table>
   <thead>
-    <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th></tr>
+    <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Actions</th></tr>
   </thead>
   <tbody>
     {% for app in applications %}
@@ -12,6 +12,13 @@
       <td>{{ app.role }}</td>
       <td><span class="status">{{ app.status }}</span></td>
       <td>{{ app.date_applied.strftime('%Y-%m-%d') }}</td>
+      <td class="actions">
+        <a href="{{ url_for('edit_application', application_id=app.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_application', application_id=app.id) }}"
+              onsubmit="return confirm({{ ('Delete the ' ~ app.company ~ ' application?')|tojson }});">
+          <button type="submit" class="delete">Delete</button>
+        </form>
+      </td>
     </tr>
     {% endfor %}
   </tbody>

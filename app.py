@@ -2,15 +2,19 @@
 
 Built one piece at a time. Day 1: project skeleton, database model,
 list applications, and add a new application.
+Day 2: edit and delete an application.
 """
 
+import os
 from datetime import date
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///applications.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
+    "DATABASE_URL", "sqlite:///applications.db"
+)
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
@@ -43,21 +47,60 @@ def index():
     return render_template("index.html", applications=applications)
 
 
+def _apply_form(application):
+    """Copy submitted form fields onto an application, validating input."""
+    company = request.form.get("company", "").strip()
+    role = request.form.get("role", "").strip()
+    status = request.form.get("status", "Applied")
+    if not company or not role:
+        abort(400, "Company and role are required.")
+    if status not in STATUSES:
+        abort(400, "Unknown status.")
+    application.company = company
+    application.role = role
+    application.status = status
+    application.job_url = request.form.get("job_url", "").strip() or None
+    application.notes = request.form.get("notes", "").strip() or None
+    date_applied = request.form.get("date_applied", "").strip()
+    if date_applied:
+        try:
+            application.date_applied = date.fromisoformat(date_applied)
+        except ValueError:
+            abort(400, "Date applied must be in YYYY-MM-DD format.")
+    return application
+
+
 @app.route("/add", methods=["GET", "POST"])
 def add_application():
     """Add a new application."""
     if request.method == "POST":
-        application = Application(
-            company=request.form["company"].strip(),
-            role=request.form["role"].strip(),
-            status=request.form.get("status", "Applied"),
-            job_url=request.form.get("job_url", "").strip() or None,
-            notes=request.form.get("notes", "").strip() or None,
-        )
+        application = _apply_form(Application())
         db.session.add(application)
         db.session.commit()
         return redirect(url_for("index"))
     return render_template("add.html", statuses=STATUSES)
+
+
+@app.route("/applications/<int:application_id>/edit", methods=["GET", "POST"])
+def edit_application(application_id):
+    """Edit an existing application."""
+    application = db.get_or_404(Application, application_id)
+    if request.method == "POST":
+        _apply_form(application)
+        db.session.commit()
+        return redirect(url_for("index"))
+    return render_template(
+        "edit.html", application=application, statuses=STATUSES
+    )
+
+
+@app.route("/applications/<int:application_id>/delete", methods=["POST"])
+def delete_application(application_id):
+    """Delete an application (POST only, so links can't trigger it)."""
+    application = db.get_or_404(Application, application_id)
+    db.session.delete(application)
+    db.session.commit()
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

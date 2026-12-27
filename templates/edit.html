@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit application{% endblock %}
+{% block content %}
+<h2>Edit application</h2>
+<form method="post">
+  <label>Company <input name="company" value="{{ application.company }}" required></label>
+  <label>Role <input name="role" value="{{ application.role }}" required></label>
+  <label>Status
+    <select name="status">
+      {% for status in statuses %}
+      <option value="{{ status }}"{% if status == application.status %} selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Date applied
+    <input name="date_applied" type="date" value="{{ application.date_applied.isoformat() }}">
+  </label>
+  <label>Job URL <input name="job_url" type="url" value="{{ application.job_url or '' }}" placeholder="https://..."></label>
+  <label>Notes <textarea name="notes" rows="3">{{ application.notes or '' }}</textarea></label>
+  <button type="submit">Save changes</button>
+  <a href="{{ url_for('index') }}">Cancel</a>
+</form>
+{% endblock %}

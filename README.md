@@ -25,7 +25,7 @@ feature lands every day. Watch it grow. 🌱
 | Add an application (company, role, status, job URL, notes) | ✅ Done |
 | List applications, most recent first | ✅ Done |
 | Status pipeline: Applied → Screening → Interview → Offer | ✅ Done |
-| Edit / delete an application | 🔜 Coming |
+| Edit / delete an application | ✅ Done |
 | Filter by status, search by company | 🔜 Coming |
 | Stats dashboard (applications per status, per week) | 🔜 Coming |
 | Follow-up reminders for stale applications | 🔜 Coming |
@@ -58,13 +58,17 @@ job-application-tracker/
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
-    └── add.html        # Add-application form
+    ├── add.html        # Add-application form
+    └── edit.html       # Edit-application form
 ```
 
 ## 📅 Build log
 
 - **Day 1** — Project skeleton: Flask app, SQLite database with an
   `Application` model, list page, and add-application form.
+- **Day 2** — Edit and delete: pre-filled edit form (including date
+  applied), POST-only delete with a confirmation prompt, and shared
+  form validation for add/edit.
 
 ## 💡 Why I built this
 
