@@ -6,14 +6,21 @@ Day 2: edit and delete an application.
 """
 
 import os
-from datetime import date
+from datetime import date, timedelta
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
+# On Vercel the filesystem is read-only except /tmp, so keep the
+# demo database there. Locally it lives in the instance folder.
+_default_db = (
+    "sqlite:////tmp/applications.db"
+    if os.environ.get("VERCEL")
+    else "sqlite:///applications.db"
+)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL", "sqlite:///applications.db"
+    "DATABASE_URL", _default_db
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -103,7 +110,39 @@ def delete_application(application_id):
     return redirect(url_for("index"))
 
 
-if __name__ == "__main__":
+def _seed_demo_data():
+    """Fill an empty database with sample applications for the live demo."""
+    samples = [
+        ("Google", "Software Engineer", "Interview", 2),
+        ("Amazon", "Python Developer", "Screening", 5),
+        ("Microsoft", "Backend Developer", "Applied", 1),
+        ("Netflix", "Full Stack Developer", "Applied", 3),
+        ("Spotify", "Data Engineer", "Offer", 14),
+        ("Airbnb", "Software Engineer", "Rejected", 20),
+    ]
+    for company, role, status, days_ago in samples:
+        db.session.add(
+            Application(
+                company=company,
+                role=role,
+                status=status,
+                date_applied=date.today() - timedelta(days=days_ago),
+            )
+        )
+    db.session.commit()
+
+
+def _init_db():
+    """Create tables; seed demo data on the deployed demo if empty."""
     with app.app_context():
         db.create_all()
+        if Application.query.count() == 0 and (
+            os.environ.get("VERCEL") or os.environ.get("SEED_DEMO")
+        ):
+            _seed_demo_data()
+
+
+_init_db()
+
+if __name__ == "__main__":
     app.run(debug=True)
