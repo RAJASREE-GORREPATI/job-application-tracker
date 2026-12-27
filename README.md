@@ -8,6 +8,8 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Status](https://img.shields.io/badge/status-actively%20building-brightgreen)
 
+### 🚀 Live demo: https://job-application-tracker-brown-two.vercel.app
+
 **Job Application Tracker** is a lightweight web app that helps job
 seekers organize their entire search: which companies you've applied to,
 where each application stands, and what needs a follow-up — all in one
