@@ -28,7 +28,7 @@ feature lands every day. Watch it grow. 🌱
 | List applications, most recent first | ✅ Done |
 | Status pipeline: Applied → Screening → Interview → Offer | ✅ Done |
 | Edit / delete an application | ✅ Done |
-| Filter by status, search by company | 🔜 Coming |
+| Search by company or role, filter by status | ✅ Done |
 | Stats dashboard (applications per status, per week) | 🔜 Coming |
 | Follow-up reminders for stale applications | 🔜 Coming |
 | CSV export | 🔜 Coming |
@@ -57,6 +57,8 @@ Then open **http://127.0.0.1:5000** in your browser.
 job-application-tracker/
 ├── app.py              # Flask app, database model, routes
 ├── requirements.txt    # Python dependencies
+├── tests/
+│   └── test_search_filter.py  # Search & filter tests
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
@@ -71,6 +73,10 @@ job-application-tracker/
 - **Day 2** — Edit and delete: pre-filled edit form (including date
   applied), POST-only delete with a confirmation prompt, and shared
   form validation for add/edit.
+- **Day 3** — Search and filter: search applications by company or
+  role (case-insensitive), filter by pipeline status, combine both,
+  with a result count, clear-filters link, and a friendly empty
+  state. Covered by pytest tests in `tests/`.
 
 ## 💡 Why I built this
 
