@@ -3,6 +3,7 @@
 Built one piece at a time. Day 1: project skeleton, database model,
 list applications, and add a new application.
 Day 2: edit and delete an application.
+Day 3: search by company or role, and filter by status.
 """
 
 import os
@@ -10,6 +11,7 @@ from datetime import date, timedelta
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import or_
 
 app = Flask(__name__)
 # On Vercel the filesystem is read-only except /tmp, so keep the
@@ -47,11 +49,42 @@ class Application(db.Model):
 
 @app.route("/")
 def index():
-    """List all applications, most recent first."""
-    applications = (
-        Application.query.order_by(Application.date_applied.desc()).all()
+    """List applications, most recent first.
+
+    Optional query parameters narrow the list:
+    ``q`` searches company and role (case-insensitive), and
+    ``status`` keeps only applications in that pipeline stage.
+    An unknown status is ignored rather than erroring, so a stale
+    bookmark still shows the full list.
+    """
+    search = request.args.get("q", "").strip()
+    status = request.args.get("status", "").strip()
+    if status not in STATUSES:
+        status = ""
+
+    query = Application.query
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(
+            or_(
+                Application.company.ilike(pattern),
+                Application.role.ilike(pattern),
+            )
+        )
+    if status:
+        query = query.filter(Application.status == status)
+
+    applications = query.order_by(
+        Application.date_applied.desc(), Application.id.desc()
+    ).all()
+    return render_template(
+        "index.html",
+        applications=applications,
+        statuses=STATUSES,
+        search=search,
+        selected_status=status,
+        is_filtered=bool(search or status),
     )
-    return render_template("index.html", applications=applications)
 
 
 def _apply_form(application):
