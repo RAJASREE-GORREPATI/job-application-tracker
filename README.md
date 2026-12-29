@@ -29,10 +29,13 @@ feature lands every day. Watch it grow. 🌱
 | Status pipeline: Applied → Screening → Interview → Offer | ✅ Done |
 | Edit / delete an application | ✅ Done |
 | Search by company or role, filter by status | ✅ Done |
-| Stats dashboard (applications per status, per week) | 🔜 Coming |
+| Stats dashboard (applications per status, per week) | ✅ Done |
 | Follow-up reminders for stale applications | 🔜 Coming |
 | CSV export | 🔜 Coming |
 | Automated tests | 🔜 Coming |
+| Detail page with notes timeline | 🔜 Coming |
+| Sign up / log in (hashed passwords) | 🔜 Coming |
+| Per-user applications + demo account | 🔜 Coming |
 
 ## 🚀 Run it locally
 
@@ -58,12 +61,14 @@ job-application-tracker/
 ├── app.py              # Flask app, database model, routes
 ├── requirements.txt    # Python dependencies
 ├── tests/
-│   └── test_search_filter.py  # Search & filter tests
+│   ├── test_search_filter.py  # Search & filter tests
+│   └── test_stats.py          # Stats dashboard tests
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
     ├── add.html        # Add-application form
-    └── edit.html       # Edit-application form
+    ├── edit.html       # Edit-application form
+    └── stats.html      # Stats dashboard
 ```
 
 ## 📅 Build log
@@ -77,6 +82,10 @@ job-application-tracker/
   role (case-insensitive), filter by pipeline status, combine both,
   with a result count, clear-filters link, and a friendly empty
   state. Covered by pytest tests in `tests/`.
+- **Day 4** — Stats dashboard at `/stats`: summary cards (total,
+  still active, interview/offer, applied this week), a pipeline
+  bar chart per status, and applications per week for the last
+  8 weeks. Covered by pytest tests in `tests/test_stats.py`.
 
 ## 💡 Why I built this
 
