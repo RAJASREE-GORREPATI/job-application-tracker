@@ -4,6 +4,7 @@ Built one piece at a time. Day 1: project skeleton, database model,
 list applications, and add a new application.
 Day 2: edit and delete an application.
 Day 3: search by company or role, and filter by status.
+Day 4: stats dashboard (pipeline counts and applications per week).
 """
 
 import os
@@ -141,6 +142,60 @@ def delete_application(application_id):
     db.session.delete(application)
     db.session.commit()
     return redirect(url_for("index"))
+
+
+@app.route("/stats")
+def stats():
+    """Show a dashboard of pipeline counts and weekly application volume.
+
+    Counts every application per pipeline status (including statuses
+    with none yet, so the funnel shape is visible), plus how many
+    were sent in each of the last 8 calendar weeks (Monday-start).
+    """
+    applications = Application.query.all()
+    total = len(applications)
+
+    status_counts = []
+    for status in STATUSES:
+        count = sum(1 for a in applications if a.status == status)
+        percent = round(100 * count / total) if total else 0
+        status_counts.append(
+            {"status": status, "count": count, "percent": percent}
+        )
+
+    active = sum(
+        1 for a in applications if a.status not in ("Rejected", "Withdrawn")
+    )
+    in_interview_or_offer = sum(
+        1 for a in applications if a.status in ("Interview", "Offer")
+    )
+
+    # Bucket applications into the last 8 Monday-start weeks.
+    today = date.today()
+    this_monday = today - timedelta(days=today.weekday())
+    weekly = []
+    for weeks_ago in range(7, -1, -1):
+        week_start = this_monday - timedelta(weeks=weeks_ago)
+        week_end = week_start + timedelta(days=7)
+        count = sum(
+            1 for a in applications if week_start <= a.date_applied < week_end
+        )
+        weekly.append({"week_start": week_start, "count": count})
+    max_weekly = max((w["count"] for w in weekly), default=0)
+    for week in weekly:
+        week["bar_percent"] = (
+            round(100 * week["count"] / max_weekly) if max_weekly else 0
+        )
+
+    return render_template(
+        "stats.html",
+        total=total,
+        active=active,
+        in_interview_or_offer=in_interview_or_offer,
+        applied_this_week=weekly[-1]["count"] if weekly else 0,
+        status_counts=status_counts,
+        weekly=weekly,
+    )
 
 
 def _seed_demo_data():

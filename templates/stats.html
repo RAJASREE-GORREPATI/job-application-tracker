@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Stats · Job Application Tracker{% endblock %}
+{% block content %}
+<h2>Your job hunt at a glance</h2>
+
+{% if total == 0 %}
+<p>No applications yet, so there is nothing to chart.
+   <a href="{{ url_for('add_application') }}">Add your first one</a>.</p>
+{% else %}
+<section class="stat-cards" aria-label="Summary">
+  <div class="stat-card"><span class="number">{{ total }}</span><span class="label">Total applications</span></div>
+  <div class="stat-card"><span class="number">{{ active }}</span><span class="label">Still active</span></div>
+  <div class="stat-card"><span class="number">{{ in_interview_or_offer }}</span><span class="label">Interview / Offer</span></div>
+  <div class="stat-card"><span class="number">{{ applied_this_week }}</span><span class="label">Applied this week</span></div>
+</section>
+
+<h3>Pipeline by status</h3>
+{% for row in status_counts %}
+<div class="bar-row">
+  <span class="bar-label">{{ row.status }}</span>
+  <div class="bar-track"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+  <span class="bar-count">{{ row.count }} ({{ row.percent }}%)</span>
+</div>
+{% endfor %}
+
+<h3>Applications per week</h3>
+<p class="result-count">Last 8 weeks, starting each Monday.</p>
+{% for week in weekly %}
+<div class="bar-row">
+  <span class="bar-label">{{ week.week_start.strftime('%b %d') }}</span>
+  <div class="bar-track"><div class="bar-fill" style="width: {{ week.bar_percent }}%"></div></div>
+  <span class="bar-count">{{ week.count }}</span>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}
