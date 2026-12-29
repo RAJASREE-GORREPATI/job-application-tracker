@@ -234,16 +234,32 @@ _init_db()
 
 
 class _StripApiPrefix:
-    """On Vercel, requests may arrive rewritten to /api/index; Flask
-    should route on the original path, so strip that prefix."""
+    """Restore the original path on Vercel.
+
+    vercel.json rewrites every request to the /api/index function and
+    passes the original path as the ``__path`` query parameter (the
+    rewrite itself would otherwise lose it, sending every page to
+    the home route). Put that path back into PATH_INFO and remove
+    the helper parameter before Flask routes the request.
+    """
 
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
 
     def __call__(self, environ, start_response):
-        path = environ.get("PATH_INFO", "")
-        if path.startswith("/api/index"):
-            environ["PATH_INFO"] = path[len("/api/index"):] or "/"
+        from urllib.parse import parse_qsl, urlencode
+
+        params = parse_qsl(environ.get("QUERY_STRING", ""), keep_blank_values=True)
+        original = [v for k, v in params if k == "__path"]
+        if original:
+            environ["PATH_INFO"] = "/" + original[0].lstrip("/")
+            environ["QUERY_STRING"] = urlencode(
+                [(k, v) for k, v in params if k != "__path"]
+            )
+        else:
+            path = environ.get("PATH_INFO", "")
+            if path.startswith("/api/index"):
+                environ["PATH_INFO"] = path[len("/api/index"):] or "/"
         return self.wsgi_app(environ, start_response)
 
 
