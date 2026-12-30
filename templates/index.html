@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
+{% if reminder_count %}
+<p class="reminder-banner">⏰ {{ reminder_count }} application{{ '' if reminder_count == 1 else 's' }}
+{{ 'needs' if reminder_count == 1 else 'need' }} a follow-up.
+<a href="{{ url_for('reminders') }}">See reminders</a></p>
+{% endif %}
 <form method="get" action="{{ url_for('index') }}" class="filters" role="search">
   <input type="search" name="q" value="{{ search }}"
          placeholder="Search company or role…" aria-label="Search company or role">

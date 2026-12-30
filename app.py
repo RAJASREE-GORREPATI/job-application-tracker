@@ -5,6 +5,7 @@ list applications, and add a new application.
 Day 2: edit and delete an application.
 Day 3: search by company or role, and filter by status.
 Day 4: stats dashboard (pipeline counts and applications per week).
+Day 5: follow-up reminders for stale applications.
 """
 
 import os
@@ -12,7 +13,7 @@ from datetime import date, timedelta
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import or_
+from sqlalchemy import inspect, or_, text
 
 app = Flask(__name__)
 # On Vercel the filesystem is read-only except /tmp, so keep the
@@ -32,6 +33,11 @@ db = SQLAlchemy(app)
 # The stages an application moves through.
 STATUSES = ["Applied", "Screening", "Interview", "Offer", "Rejected", "Withdrawn"]
 
+# An active application with no follow-up for this many days is stale.
+FOLLOW_UP_AFTER_DAYS = 7
+# Offer/Rejected/Withdrawn need no chasing; the rest do.
+FOLLOW_UP_STATUSES = ("Applied", "Screening", "Interview")
+
 
 class Application(db.Model):
     """One job application."""
@@ -43,6 +49,23 @@ class Application(db.Model):
     date_applied = db.Column(db.Date, nullable=False, default=date.today)
     job_url = db.Column(db.String(500))
     notes = db.Column(db.Text)
+    last_follow_up_date = db.Column(db.Date)
+
+    @property
+    def last_touch_date(self):
+        """Most recent contact: last follow-up, else the application date."""
+        return self.last_follow_up_date or self.date_applied
+
+    def days_since_touch(self, today=None):
+        """Whole days since the last touch (never negative)."""
+        return max(0, ((today or date.today()) - self.last_touch_date).days)
+
+    def needs_follow_up(self, today=None):
+        """True when an active application has gone quiet too long."""
+        return (
+            self.status in FOLLOW_UP_STATUSES
+            and self.days_since_touch(today) >= FOLLOW_UP_AFTER_DAYS
+        )
 
     def __repr__(self):
         return f"<Application {self.company} - {self.role} ({self.status})>"
@@ -85,6 +108,9 @@ def index():
         search=search,
         selected_status=status,
         is_filtered=bool(search or status),
+        reminder_count=sum(
+            1 for a in Application.query.all() if a.needs_follow_up()
+        ),
     )
 
 
@@ -142,6 +168,31 @@ def delete_application(application_id):
     db.session.delete(application)
     db.session.commit()
     return redirect(url_for("index"))
+
+
+@app.route("/reminders")
+def reminders():
+    """List stale applications that need a follow-up, longest-waiting first."""
+    today = date.today()
+    stale = [
+        a for a in Application.query.all() if a.needs_follow_up(today)
+    ]
+    stale.sort(key=lambda a: a.days_since_touch(today), reverse=True)
+    return render_template(
+        "reminders.html",
+        reminders=stale,
+        today=today,
+        threshold=FOLLOW_UP_AFTER_DAYS,
+    )
+
+
+@app.route("/applications/<int:application_id>/follow-up", methods=["POST"])
+def mark_followed_up(application_id):
+    """Record that you followed up today, clearing its reminder."""
+    application = db.get_or_404(Application, application_id)
+    application.last_follow_up_date = date.today()
+    db.session.commit()
+    return redirect(url_for("reminders"))
 
 
 @app.route("/stats")
@@ -224,6 +275,19 @@ def _init_db():
     """Create tables; seed demo data on the deployed demo if empty."""
     with app.app_context():
         db.create_all()
+        # create_all() never alters an existing table, so add columns
+        # introduced after Day 1 by hand (SQLite supports ADD COLUMN).
+        columns = {
+            c["name"] for c in inspect(db.engine).get_columns("application")
+        }
+        if "last_follow_up_date" not in columns:
+            with db.engine.begin() as conn:
+                conn.execute(
+                    text(
+                        "ALTER TABLE application "
+                        "ADD COLUMN last_follow_up_date DATE"
+                    )
+                )
         if Application.query.count() == 0 and (
             os.environ.get("VERCEL") or os.environ.get("SEED_DEMO")
         ):

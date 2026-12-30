@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups · Job Application Tracker{% endblock %}
+{% block content %}
+<h2>Follow-up reminders</h2>
+<p class="result-count">Active applications with no follow-up for
+{{ threshold }}+ days, longest-waiting first. A short, polite nudge
+keeps you visible.</p>
+
+{% if reminders %}
+<table>
+  <thead>
+    <tr><th>Company</th><th>Role</th><th>Status</th><th>Last touch</th><th>Waiting</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for app in reminders %}
+    <tr>
+      <td>{{ app.company }}</td>
+      <td>{{ app.role }}</td>
+      <td><span class="status">{{ app.status }}</span></td>
+      <td>{{ app.last_touch_date.strftime('%Y-%m-%d') }}</td>
+      <td><span class="waiting">{{ app.days_since_touch(today) }} days</span></td>
+      <td class="actions">
+        <form method="post" action="{{ url_for('mark_followed_up', application_id=app.id) }}">
+          <button type="submit">I followed up</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>🎉 Nothing needs a follow-up right now. Every active application
+has been touched within the last {{ threshold }} days.</p>
+{% endif %}
+{% endblock %}
