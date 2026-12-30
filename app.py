@@ -253,9 +253,9 @@ def _seed_demo_data():
     """Fill an empty database with sample applications for the live demo."""
     samples = [
         ("Google", "Software Engineer", "Interview", 2),
-        ("Amazon", "Python Developer", "Screening", 5),
+        ("Amazon", "Python Developer", "Screening", 9),
         ("Microsoft", "Backend Developer", "Applied", 1),
-        ("Netflix", "Full Stack Developer", "Applied", 3),
+        ("Netflix", "Full Stack Developer", "Applied", 12),
         ("Spotify", "Data Engineer", "Offer", 14),
         ("Airbnb", "Software Engineer", "Rejected", 20),
     ]
