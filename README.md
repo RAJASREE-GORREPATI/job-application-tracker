@@ -30,7 +30,7 @@ feature lands every day. Watch it grow. 🌱
 | Edit / delete an application | ✅ Done |
 | Search by company or role, filter by status | ✅ Done |
 | Stats dashboard (applications per status, per week) | ✅ Done |
-| Follow-up reminders for stale applications | 🔜 Coming |
+| Follow-up reminders for stale applications | ✅ Done |
 | CSV export | 🔜 Coming |
 | Automated tests | 🔜 Coming |
 | Detail page with notes timeline | 🔜 Coming |
@@ -62,13 +62,15 @@ job-application-tracker/
 ├── requirements.txt    # Python dependencies
 ├── tests/
 │   ├── test_search_filter.py  # Search & filter tests
-│   └── test_stats.py          # Stats dashboard tests
+│   ├── test_stats.py          # Stats dashboard tests
+│   └── test_reminders.py      # Follow-up reminder tests
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
     ├── add.html        # Add-application form
     ├── edit.html       # Edit-application form
-    └── stats.html      # Stats dashboard
+    ├── stats.html      # Stats dashboard
+    └── reminders.html  # Follow-up reminders
 ```
 
 ## 📅 Build log
@@ -86,6 +88,11 @@ job-application-tracker/
   still active, interview/offer, applied this week), a pipeline
   bar chart per status, and applications per week for the last
   8 weeks. Covered by pytest tests in `tests/test_stats.py`.
+- **Day 5** — Follow-up reminders at `/reminders`: active applications
+  (Applied / Screening / Interview) with no follow-up for 7+ days,
+  longest-waiting first, a reminder banner on the home page, and an
+  "I followed up" button that records today's date and clears the
+  reminder. Covered by pytest tests in `tests/test_reminders.py`.
 
 ## 💡 Why I built this
 
