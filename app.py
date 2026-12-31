@@ -6,12 +6,23 @@ Day 2: edit and delete an application.
 Day 3: search by company or role, and filter by status.
 Day 4: stats dashboard (pipeline counts and applications per week).
 Day 5: follow-up reminders for stale applications.
+Day 6: CSV export (all applications, or just the filtered list).
 """
 
+import csv
+import io
 import os
 from datetime import date, timedelta
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, or_, text
 
@@ -71,21 +82,16 @@ class Application(db.Model):
         return f"<Application {self.company} - {self.role} ({self.status})>"
 
 
-@app.route("/")
-def index():
-    """List applications, most recent first.
 
-    Optional query parameters narrow the list:
-    ``q`` searches company and role (case-insensitive), and
-    ``status`` keeps only applications in that pipeline stage.
-    An unknown status is ignored rather than erroring, so a stale
-    bookmark still shows the full list.
-    """
+def _search_and_status():
+    """Read the ``q``/``status`` filters, ignoring an unknown status."""
     search = request.args.get("q", "").strip()
     status = request.args.get("status", "").strip()
-    if status not in STATUSES:
-        status = ""
+    return search, status if status in STATUSES else ""
 
+
+def _filtered_applications(search="", status=""):
+    """Applications matching the search/status filters, newest first."""
     query = Application.query
     if search:
         pattern = f"%{search}%"
@@ -97,10 +103,23 @@ def index():
         )
     if status:
         query = query.filter(Application.status == status)
-
-    applications = query.order_by(
+    return query.order_by(
         Application.date_applied.desc(), Application.id.desc()
     ).all()
+
+
+@app.route("/")
+def index():
+    """List applications, most recent first.
+
+    Optional query parameters narrow the list:
+    ``q`` searches company and role (case-insensitive), and
+    ``status`` keeps only applications in that pipeline stage.
+    An unknown status is ignored rather than erroring, so a stale
+    bookmark still shows the full list.
+    """
+    search, status = _search_and_status()
+    applications = _filtered_applications(search, status)
     return render_template(
         "index.html",
         applications=applications,
@@ -135,6 +154,67 @@ def _apply_form(application):
         except ValueError:
             abort(400, "Date applied must be in YYYY-MM-DD format.")
     return application
+
+
+
+CSV_COLUMNS = [
+    "Company",
+    "Role",
+    "Status",
+    "Date Applied",
+    "Job URL",
+    "Notes",
+    "Last Follow-up",
+]
+
+
+def _csv_cell(value):
+    """Make a value safe for a spreadsheet.
+
+    Cells starting with =, +, - or @ can be run as formulas when the
+    CSV is opened in Excel/Sheets, so prefix those with an apostrophe
+    to keep them as plain text.
+    """
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
+@app.route("/export.csv")
+def export_csv():
+    """Download applications as a CSV file.
+
+    Honours the same ``q``/``status`` filters as the home page, so
+    filtering the list and then exporting downloads just that slice;
+    with no filters it exports everything.
+    """
+    search, status = _search_and_status()
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(CSV_COLUMNS)
+    for application in _filtered_applications(search, status):
+        writer.writerow(
+            [
+                _csv_cell(application.company),
+                _csv_cell(application.role),
+                _csv_cell(application.status),
+                application.date_applied.isoformat(),
+                _csv_cell(application.job_url),
+                _csv_cell(application.notes),
+                (
+                    application.last_follow_up_date.isoformat()
+                    if application.last_follow_up_date
+                    else ""
+                ),
+            ]
+        )
+    filename = f"job-applications-{date.today().isoformat()}.csv"
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"'
+        },
+    )
 
 
 @app.route("/add", methods=["GET", "POST"])

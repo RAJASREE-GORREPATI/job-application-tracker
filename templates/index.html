@@ -18,6 +18,8 @@
   {% if is_filtered %}
   <a href="{{ url_for('index') }}" class="clear-filters">Clear</a>
   {% endif %}
+  <a href="{{ url_for('export_csv', q=search or None, status=selected_status or None) }}"
+     class="clear-filters" title="Download {% if is_filtered %}the filtered list{% else %}all applications{% endif %} as a CSV file">⬇ Export CSV</a>
 </form>
 
 {% if is_filtered %}
