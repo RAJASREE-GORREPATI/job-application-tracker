@@ -31,7 +31,7 @@ feature lands every day. Watch it grow. 🌱
 | Search by company or role, filter by status | ✅ Done |
 | Stats dashboard (applications per status, per week) | ✅ Done |
 | Follow-up reminders for stale applications | ✅ Done |
-| CSV export | 🔜 Coming |
+| CSV export (all applications, or just the filtered list) | ✅ Done |
 | Automated tests | 🔜 Coming |
 | Detail page with notes timeline | 🔜 Coming |
 | Sign up / log in (hashed passwords) | 🔜 Coming |
@@ -63,7 +63,8 @@ job-application-tracker/
 ├── tests/
 │   ├── test_search_filter.py  # Search & filter tests
 │   ├── test_stats.py          # Stats dashboard tests
-│   └── test_reminders.py      # Follow-up reminder tests
+│   ├── test_reminders.py      # Follow-up reminder tests
+│   └── test_csv_export.py     # CSV export tests
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
@@ -93,6 +94,11 @@ job-application-tracker/
   longest-waiting first, a reminder banner on the home page, and an
   "I followed up" button that records today's date and clears the
   reminder. Covered by pytest tests in `tests/test_reminders.py`.
+- **Day 6** — CSV export at `/export.csv`: download every application
+  (company, role, status, dates, job URL, notes) as a spreadsheet-ready
+  CSV, or filter/search first and export just that slice. Formula-like
+  cells are neutralised so the file is safe to open in Excel/Sheets.
+  Covered by pytest tests in `tests/test_csv_export.py`.
 
 ## 💡 Why I built this
 
