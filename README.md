@@ -32,7 +32,7 @@ feature lands every day. Watch it grow. 🌱
 | Stats dashboard (applications per status, per week) | ✅ Done |
 | Follow-up reminders for stale applications | ✅ Done |
 | CSV export (all applications, or just the filtered list) | ✅ Done |
-| Automated tests | 🔜 Coming |
+| Automated tests (pytest) | ✅ Done |
 | Detail page with notes timeline | 🔜 Coming |
 | Sign up / log in (hashed passwords) | 🔜 Coming |
 | Per-user applications + demo account | 🔜 Coming |
@@ -48,6 +48,16 @@ python app.py
 
 Then open **http://127.0.0.1:5000** in your browser.
 
+## 🧪 Run the tests
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
+```
+
+43 tests cover the core add/edit/delete flow, search & filter, the
+stats dashboard, follow-up reminders, and CSV export.
+
 ## 🛠️ Tech stack
 
 - **Backend:** Python + Flask
@@ -60,11 +70,15 @@ Then open **http://127.0.0.1:5000** in your browser.
 job-application-tracker/
 ├── app.py              # Flask app, database model, routes
 ├── requirements.txt    # Python dependencies
+├── requirements-dev.txt # Test dependencies (pytest)
+├── pytest.ini          # Pytest configuration
 ├── tests/
+│   ├── test_applications_crud.py # Core add/edit/delete tests
 │   ├── test_search_filter.py  # Search & filter tests
 │   ├── test_stats.py          # Stats dashboard tests
 │   ├── test_reminders.py      # Follow-up reminder tests
-│   └── test_csv_export.py     # CSV export tests
+│   ├── test_csv_export.py     # CSV export tests
+│   └── test_vercel_routing.py # Live-demo routing tests
 └── templates/
     ├── base.html       # Shared layout
     ├── index.html      # Application list
@@ -99,6 +113,11 @@ job-application-tracker/
   CSV, or filter/search first and export just that slice. Formula-like
   cells are neutralised so the file is safe to open in Excel/Sheets.
   Covered by pytest tests in `tests/test_csv_export.py`.
+- **Day 7** — Automated tests, completed: core add/edit/delete tests
+  (validation, ordering, POST-only delete, 404s) joined the existing
+  search/stats/reminders/CSV suites for 43 tests in total, with a
+  `requirements-dev.txt` and `pytest.ini` so the suite runs with one
+  command.
 
 ## 💡 Why I built this
 
